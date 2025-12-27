@@ -1,0 +1,24 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	triage(triage)
+	route(route)
+	resolve(resolve)
+	validate(validate)
+	score(score)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> triage;
+	resolve --> validate;
+	route -. &nbsp;handoff&nbsp; .-> __end__;
+	route -.-> resolve;
+	triage --> route;
+	validate -.-> resolve;
+	validate -.-> score;
+	score --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
