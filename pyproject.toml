@@ -1,0 +1,40 @@
+[project]
+name = "msc-langgraph-helpdesk"
+version = "0.1.0"
+description = "MSc LangGraph multi-agent helpdesk POC with HelpDesk + TestMetrics SQLite DBs."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "langgraph>=0.2.0",
+  "langchain-core>=0.3.0",
+  "pydantic>=2.7.0",
+  "python-dotenv>=1.0.1",
+  "rich>=13.7.1",
+  "pandas>=2.3.3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2.0",
+  "ruff>=0.5.0",
+  "mypy>=1.10.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.1.0",
+    "pip>=25.3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/helpdesk_ai"]
+
+[tool.ruff]
+line-length = 100

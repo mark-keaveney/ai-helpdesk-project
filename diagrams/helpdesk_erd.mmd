@@ -1,0 +1,86 @@
+erDiagram
+    Issue {
+        int IssueId PK
+        text Description
+        text CurrentStatus
+        text CreatedAt
+        text ClosedAt
+    }
+
+    Analyst {
+        int AnalystId PK
+        text Name
+        text Email
+        int IsActive
+    }
+
+    AiDecisionLog {
+        int DecisionId PK
+        int IssueId FK
+        text DecisionType
+        text SuggestedValue
+        real ConfidenceScore
+        text ModelVersion
+        int IsAccepted
+        text CreatedAt
+    }
+
+    IssueAssignment {
+        int AssignmentId PK
+        int IssueId FK
+        int AnalystId FK
+        int AssignedByAi
+        text AssignmentReason
+        text Status
+        text AssignedAt
+    }
+
+    GamificationLedger {
+        int TransactionId PK
+        int AnalystId FK
+        text EventType
+        int PointsAwarded
+        int RelatedEntityId
+        text Timestamp
+    }
+
+    AnalystProfile {
+        int ProfileId PK
+        int AnalystId FK
+        int TotalXpScore
+        text CurrentLevel
+        text BadgesEarned
+    }
+
+    Expertise {
+        int SkillId PK
+        text SkillName
+        text Domain
+    }
+
+    AnalystExpertise {
+        int AnalystId PK,FK
+        int SkillId PK,FK
+        int ProficiencyLevel
+    }
+
+    KnowledgeArticle {
+        int ArticleId PK
+        int SourceIssueId FK
+        int AuthorAnalystId FK
+        text Content
+        real AiRelevanceScore
+    }
+
+    Issue ||--o{ AiDecisionLog : "has decisions"
+    Issue ||--o{ IssueAssignment : "assigned via"
+    Issue ||--o{ KnowledgeArticle : "generates"
+
+    Analyst ||--o{ IssueAssignment : "receives"
+    Analyst ||--o{ GamificationLedger : "earns points"
+    Analyst ||--|| AnalystProfile : "has profile"
+    Analyst ||--o{ AnalystExpertise : "has skills"
+    Analyst ||--o{ KnowledgeArticle : "authors"
+
+    Expertise ||--o{ AnalystExpertise : "assigned to"
+

@@ -1,0 +1,97 @@
+erDiagram
+    Ticket {
+        text TicketId PK
+        text DataWindowDate
+        text SourceChannel
+        text CreatedAt
+        text Category
+        text Priority
+        text ResolverGroupId
+        text AssignedAnalystId
+        int SlaTargetMinutes
+        int SlaBreached
+        int IsAnonymised
+    }
+
+    BaselineMetrics {
+        text TicketId PK,FK
+        text FirstResponseAt
+        text AssignedAt
+        text WorkStartedAt
+        text ResolvedAt
+        int TtfrSeconds
+        int TtrSeconds
+        int QueueWaitSeconds
+        int ReassignmentCount
+        int ReopenCount
+    }
+
+    ExperimentRun {
+        text RunId PK
+        text RunName
+        text RunAt
+        text ModelVersion
+        text PolicyVersion
+        text Notes
+    }
+
+    ProposedOutcome {
+        text RunId PK,FK
+        text TicketId PK,FK
+        text PredictedCategory
+        text PredictedPriority
+        text PredictedResolverGroupId
+        text PredictedAssigneeId
+        real ConfidenceScore
+        text RecommendedActionsJson
+        text ExplanationTraceJson
+    }
+
+    ProposedMetrics {
+        text RunId PK,FK
+        text TicketId PK,FK
+        text TriageCompletedAt
+        int ExpectedTtfrSeconds
+        int ExpectedTtrSeconds
+        int ExpectedQueueWaitSeconds
+        int ExpectedReassignmentCount
+        real SlaRiskScore
+        text ProfileId
+    }
+
+    HandlingTimeProfile {
+        text ProfileId PK
+        text ResolverGroupId
+        text Category
+        text Priority
+        text Metric
+        int P50Seconds
+        int P90Seconds
+        int NSamples
+        text WindowStart
+        text WindowEnd
+    }
+
+    RunEvalSummary {
+        text RunId PK,FK
+        real BaselineMeanTtfr
+        real ProposedMeanTtfr
+        real BaselineMeanTtr
+        real ProposedMeanTtr
+        real SlaBreachRateBaseline
+        real SlaBreachRateProposed
+        real RoutingAccuracy
+        real PriorityAccuracy
+        text Notes
+    }
+
+    Ticket ||--|| BaselineMetrics : "has baseline"
+    Ticket ||--o{ ProposedOutcome : "has predictions"
+    Ticket ||--o{ ProposedMetrics : "has proposed metrics"
+
+    ExperimentRun ||--o{ ProposedOutcome : "generates"
+    ExperimentRun ||--o{ ProposedMetrics : "generates"
+    ExperimentRun ||--|| RunEvalSummary : "summarized by"
+
+    ProposedMetrics }o--|| HandlingTimeProfile : "uses profile"
+
