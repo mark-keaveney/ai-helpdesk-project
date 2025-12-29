@@ -1,10 +1,32 @@
 from __future__ import annotations
 import json
+import logging
+
 from helpdesk_ai.state import GraphState
 from helpdesk_ai.data import helpdesk, testmetrics
 from helpdesk_ai.settings import settings
 
+logger = logging.getLogger(__name__)
+
+
 def route_node(state: GraphState) -> GraphState:
+    """
+    Route the issue to the appropriate resolver group.
+
+    Determines routing based on triage results:
+    - P1 priority -> MajorIncident team (handoff)
+    - Access category -> ServiceDesk (handoff)
+    - Other -> AIResolver (continue to resolve)
+
+    Creates an IssueAssignment record and logs the AI routing decision.
+
+    Args:
+        state: Current graph state with IssueId and Triage.
+
+    Returns:
+        Updated state with Route dict containing ResolverGroupId,
+        AnalystId, Reason, and ConfidenceScore.
+    """
     audit = list(state.get("audit") or [])
     issue_id = state["IssueId"]
     triage = state.get("Triage") or {}
@@ -57,5 +79,12 @@ def route_node(state: GraphState) -> GraphState:
     return {**state, "Route": route, "audit": audit}
 
 def route_decision(state: GraphState) -> str:
+    """
+    Conditional edge: determine next step after routing.
+
+    Returns:
+        "handoff" if routed to ServiceDesk or MajorIncident (ends graph).
+        "resolve" if routed to AIResolver (continues to resolve_node).
+    """
     rg = (state.get("Route") or {}).get("ResolverGroupId", "Unknown")
     return "handoff" if rg in ("ServiceDesk", "MajorIncident") else "resolve"

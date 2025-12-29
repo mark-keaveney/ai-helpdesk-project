@@ -1,15 +1,32 @@
 from __future__ import annotations
 import json
-from datetime import datetime, timezone
+import logging
+
 from helpdesk_ai.state import GraphState
 from helpdesk_ai.data import helpdesk, testmetrics
 from helpdesk_ai.settings import settings
+from helpdesk_ai.utils import now_iso
 
-ISO = "%Y-%m-%dT%H:%M:%SZ"
-def now_iso() -> str:
-    return datetime.now(timezone.utc).strftime(ISO)
+logger = logging.getLogger(__name__)
+
 
 def triage_node(state: GraphState) -> GraphState:
+    """
+    Classify and prioritize the helpdesk issue.
+
+    Creates a new Issue in the HelpDesk DB if IssueId is not provided.
+    Categorizes the issue based on keywords (Access vs Incident) and
+    assigns priority (P1 for outages, P3 otherwise).
+
+    Logs the AI classification decision and optionally writes to TestMetrics
+    if TicketId is provided for experiment tracking.
+
+    Args:
+        state: Current graph state with RawDescription.
+
+    Returns:
+        Updated state with IssueId, Triage dict, and audit trail.
+    """
     audit = list(state.get("audit") or [])
     raw = (state.get("RawDescription") or "").strip() or "(no description)"
 

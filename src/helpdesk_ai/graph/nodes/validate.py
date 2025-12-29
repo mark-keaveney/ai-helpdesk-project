@@ -1,13 +1,28 @@
 from __future__ import annotations
-from datetime import datetime, timezone
+import logging
+
 from helpdesk_ai.state import GraphState
 from helpdesk_ai.data import testmetrics
+from helpdesk_ai.utils import now_iso
 
-ISO = "%Y-%m-%dT%H:%M:%SZ"
-def now_iso() -> str:
-    return datetime.now(timezone.utc).strftime(ISO)
+logger = logging.getLogger(__name__)
+
 
 def validate_node(state: GraphState) -> GraphState:
+    """
+    Validate the generated resolution response.
+
+    Checks quality criteria for the suggested response:
+    - Response must be at least 40 characters
+
+    Updates TestMetrics if TicketId/RunId are present.
+
+    Args:
+        state: Current graph state with Resolution containing SuggestedResponse.
+
+    Returns:
+        Updated state with Validation dict containing Passed, Issues, and Score.
+    """
     audit = list(state.get("audit") or [])
     resp = ((state.get("Resolution") or {}).get("SuggestedResponse") or "").strip()
 
@@ -29,4 +44,11 @@ def validate_node(state: GraphState) -> GraphState:
     return {**state, "Validation": validation, "audit": audit}
 
 def validation_decision(state: GraphState) -> str:
+    """
+    Conditional edge: determine next step after validation.
+
+    Returns:
+        "score" if validation passed (proceeds to score_node).
+        "resolve" if validation failed (retries resolve_node).
+    """
     return "score" if (state.get("Validation") or {}).get("Passed") else "resolve"

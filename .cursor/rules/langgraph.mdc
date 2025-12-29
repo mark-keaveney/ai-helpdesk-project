@@ -1,0 +1,73 @@
+---
+description: "Best practices for building robust LangGraph workflows in Python"
+globs:
+  - "**/*.py"
+alwaysApply: true
+---
+
+# LangGraph Python Guidelines
+
+## General principles
+
+- Prefer small, composable nodes and tools instead of large monolithic ones.
+- Keep business logic out of graph wiring; put it into plain Python functions or classes.
+- Make graphs deterministic where possible; handle non-determinism explicitly (retries, guards, timeouts).
+- Keep state schemas minimal and strongly typed (using pydantic or TypedDict).
+
+## Project structure
+
+- Place graphs in a dedicated module, e.g. `app/graphs/` or `app/agents/`.
+- Put reusable tools/utilities in `app/tools/` or `app/services/`.
+- Keep prompt templates in separate files (`prompts/`) or constants modules, not inline string literals scattered across code.
+
+## State & schema design
+
+- Define an explicit state model for each graph, using `TypedDict` or `pydantic.BaseModel`.
+- Prefer clear field names like `messages`, `user_query`, `intermediate_results`, `final_answer`.
+- Avoid storing large objects in state; store identifiers/paths instead.
+- Document required vs optional fields and default values in the schema docstring.
+
+## Node design
+
+- Each node should do one thing: fetch, transform, decide, or call a model/tool.
+- Make node functions pure where reasonable: input = state, output = patch to state.
+- Avoid side effects in nodes unless the node's purpose is I/O; if so, name it clearly (e.g. `write_to_db_node`).
+- Handle errors inside nodes and return structured error info into state instead of raising when possible.
+
+## Edges and control flow
+
+- Use conditional edges for branching logic instead of complex `if` chains inside nodes.
+- Keep graph wiring in a single place (e.g. `build_graph()` function) to make flow easy to visualize.
+- Prefer explicit named conditions like `"should_search"` or `"needs_tool_call"` over opaque booleans.
+- For loops, use LangGraph’s built-in loop constructs rather than manual recursion.
+
+## LLM and tools
+
+- Wrap LLM calls in helper functions (e.g. `call_model(...)`) to centralize config (model, temperature, max tokens).
+- Use tools for side-effectful or external operations (APIs, DB, file system).
+- Validate and sanitize tool inputs derived from model output.
+- Log tool invocations and important decisions for observability.
+
+## Testing & debugging
+
+- Write unit tests for:
+  - Individual node functions (given state in, expect patch out).
+  - Graph execution on key scenarios (happy path, edge cases, failure modes).
+- Use small, deterministic test models or stubs for LLM calls in tests.
+- Add debugging helpers to inspect state transitions when graphs misbehave.
+
+## Performance & robustness
+
+- Avoid unnecessary LLM calls; cache expensive or deterministic steps.
+- Make external calls (APIs, DB) resilient with timeouts and retries.
+- Use streaming where supported for better latency and UX.
+- Document any assumptions about rate limits, quotas, or external dependencies.
+
+## Style & naming
+
+- Use clear, action-oriented names: `route_query_node`, `summarize_results_node`, `decide_next_step`.
+- Keep graph builder functions named like `build_assistant_graph()` or `build_support_agent_graph()`.
+- Add docstrings to graphs explaining:
+  - Purpose
+  - Inputs/outputs
+  - Key branches and tools used.

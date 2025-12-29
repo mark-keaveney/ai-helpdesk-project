@@ -1,13 +1,10 @@
 from __future__ import annotations
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
-from .db import connect, apply_schema
 
-ISO = "%Y-%m-%dT%H:%M:%SZ"
-def now_iso() -> str:
-    return datetime.now(timezone.utc).strftime(ISO)
+from .db import connect, apply_schema
+from helpdesk_ai.utils import now_iso
 
 @dataclass
 class HelpDeskRepo:
